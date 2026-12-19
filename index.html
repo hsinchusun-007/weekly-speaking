@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>English Speaking Challenge 口說闖關</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-light: #e0e7ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --info: #2563eb;
+      --info-bg: #dbeafe;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --gold: #f59e0b;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #1f2937;
+    }
+
+    * { box-sizing: border-box; font-family: "Comic Sans MS", "Segoe UI", "Microsoft JhengHei", sans-serif; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      text-align: center;
+    }
+
+    /* 開始畫面 */
+    .start-title { font-size: 1.6rem; font-weight: bold; color: var(--primary); margin-bottom: 6px; }
+    .start-subtitle { font-size: 0.95rem; color: #6b7280; margin-bottom: 20px; }
+    .form-group { text-align: left; margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.95rem; font-weight: bold; margin-bottom: 6px; color: #374151; }
+    .form-group input {
+      width: 100%; padding: 12px 14px; border: 2px solid #d1d5db;
+      border-radius: 12px; font-size: 1rem; outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+
+    .btn-primary {
+      width: 100%; padding: 14px; border: none; border-radius: 14px;
+      background: var(--primary); color: white; font-size: 1.1rem;
+      font-weight: bold; cursor: pointer; margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* 頂部進度列 */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-size: 0.9rem; font-weight: bold; color: var(--primary);
+      gap: 6px; flex-wrap: wrap;
+    }
+    .student-badge {
+      background: var(--primary-light); padding: 4px 10px;
+      border-radius: 99px; font-size: 0.85rem;
+    }
+    .progress-bg {
+      width: 100%; height: 10px; background: #e5e7eb;
+      border-radius: 99px; overflow: hidden; margin-bottom: 16px;
+    }
+    .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.3s ease; }
+
+    /* 題目卡片 */
+    .card {
+      background: #f9fafb; border: 2px solid #e5e7eb;
+      border-radius: 20px; padding: 20px 16px; margin-bottom: 18px;
+    }
+    .status-pill {
+      display: inline-block; font-size: 0.8rem; font-weight: bold;
+      padding: 4px 10px; border-radius: 99px; margin-bottom: 8px;
+      background: #e5e7eb; color: #4b5563;
+    }
+    .status-pill.done { background: var(--success-bg); color: var(--success); }
+
+    .hint-text { font-size: 1.05rem; color: #4b5563; margin-bottom: 8px; }
+    .target-sentence { font-size: 1.55rem; font-weight: bold; color: #111827; margin: 10px 0; line-height: 1.4; }
+
+    .audio-controls { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+    .btn-sm {
+      padding: 8px 16px; border: none; border-radius: 99px;
+      background: var(--primary-light); color: var(--primary);
+      font-size: 0.9rem; font-weight: bold; cursor: pointer;
+    }
+    .btn-sm:active { transform: scale(0.96); }
+
+    /* 錄音按鈕區 */
+    .record-area { margin: 12px 0; }
+    .record-btn {
+      width: 118px; height: 118px; border-radius: 50%; border: none;
+      background: var(--primary); color: white; font-size: 0.95rem; font-weight: bold;
+      cursor: pointer; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
+      transition: all 0.2s ease; display: inline-flex;
+      flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .record-btn.listening {
+      background: #ef4444; box-shadow: 0 0 0 12px rgba(239, 68, 68, 0.25);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); }
+    }
+
+    .live-transcript {
+      min-height: 24px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      color: #4b5563;
+    }
+    .timer-hint {
+      font-size: 0.85rem;
+      color: #dc2626;
+      font-weight: bold;
+      margin-top: 4px;
+      min-height: 20px;
+    }
+
+    /* 評語區 */
+    .feedback-box {
+      margin-top: 12px; padding: 14px 16px; border-radius: 16px;
+      display: none; text-align: left;
+    }
+    .feedback-box.success { background: var(--success-bg); color: #14532d; display: block; }
+    .feedback-box.warning { background: var(--warning-bg); color: #78350f; display: block; }
+    .feedback-box.info { background: var(--info-bg); color: #1e3a8a; display: block; }
+    .feedback-box.error { background: var(--danger-bg); color: #991b1b; display: block; }
+
+    .stars { font-size: 1.4rem; margin-bottom: 4px; letter-spacing: 2px; }
+    .spoken-text { font-size: 0.9rem; margin: 4px 0 0 0; }
+    .miss-word { color: #b91c1c; font-weight: bold; text-decoration: underline; }
+
+    /* 導覽按鍵列 */
+    .nav-bar { display: flex; gap: 10px; margin-top: 18px; }
+    .nav-btn {
+      flex: 1; padding: 12px; border: none; border-radius: 14px;
+      font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .btn-prev { background: #e5e7eb; color: #374151; }
+    .btn-prev:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-next { background: #111827; color: white; }
+    .btn-next:disabled { background: #9ca3af; cursor: not-allowed; }
+    .btn-cert { background: var(--gold); color: #78350f; }
+
+    /* 證書 */
+    .certificate {
+      border: 6px double var(--gold); border-radius: 20px;
+      padding: 24px 16px; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      margin-bottom: 18px;
+    }
+    .cert-badge { font-size: 2.8rem; margin-bottom: 6px; }
+    .cert-title { font-size: 1.5rem; font-weight: bold; color: #92400e; margin: 4px 0; }
+    .cert-subtitle { font-size: 0.9rem; color: #b45309; margin-bottom: 16px; }
+    .cert-student {
+      font-size: 1.3rem; font-weight: bold; color: #1f2937;
+      background: rgba(255, 255, 255, 0.85); padding: 10px 16px;
+      border-radius: 12px; display: inline-block; margin-bottom: 12px;
+      border: 1px solid #fde68a; line-height: 1.4;
+    }
+    .cert-score { font-size: 1.4rem; font-weight: bold; color: #d97706; margin: 8px 0; }
+    .cert-date { font-size: 0.85rem; color: #78350f; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+  <!-- 1. 登入畫面 -->
+  <div id="start-area">
+    <div class="start-title">🎤 English Speaking Challenge</div>
+    <div class="start-subtitle">完成 15 句英文諺語錄音，最高可得 75 顆星與過關證書！</div>
+
+    <div class="form-group">
+      <label for="class-input">班級 Class（例：501）</label>
+      <input type="text" id="class-input" placeholder="請輸入班級，例如 501" maxlength="10" />
+    </div>
+
+    <div class="form-group">
+      <label for="seat-input">座號 Seat No.（例：08）</label>
+      <input type="number" id="seat-input" placeholder="請輸入座號，例如 8" min="1" max="50" />
+    </div>
+
+    <div class="form-group">
+      <label for="name-input">英文名字 English Name（例：Amy）</label>
+      <input type="text" id="name-input" placeholder="請輸入英文名字，例如 Amy" maxlength="30" />
+    </div>
+
+    <button class="btn-primary" onclick="startChallenge()">開始隨機闖關 Start 🚀</button>
+  </div>
+
+  <!-- 2. 闖關畫面 -->
+  <div id="quiz-area" style="display: none;">
+    <div class="top-bar">
+      <span class="student-badge" id="student-badge">501 班 08 號 Amy</span>
+      <span id="done-indicator">已完成：0 / 15</span>
+      <span id="score-indicator">⭐ 0</span>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="card">
+      <div class="status-pill" id="status-pill">第 1 題 ・尚未錄音</div>
+      <div class="hint-text" id="chinese-hint">中文提示</div>
+      <div class="target-sentence" id="target-sentence">Sentence here</div>
+      <div class="audio-controls">
+        <button class="btn-sm" onclick="speakTarget(0.95)">🔊 正常發音</button>
+        <button class="btn-sm" onclick="speakTarget(0.45)">🐢 慢速示範 (0.45x)</button>
+      </div>
+    </div>
+
+    <div class="record-area">
+      <button class="record-btn" id="record-btn" onclick="toggleRecognition()">
+        <span style="font-size: 2rem;">🎤</span>
+        <span id="record-label">點擊說話</span>
+      </button>
+      <div class="timer-hint" id="timer-hint"></div>
+      <div class="live-transcript" id="live-transcript"></div>
+    </div>
+
+    <div class="feedback-box" id="feedback-box">
+      <div class="stars" id="feedback-stars"></div>
+      <div id="feedback-msg" style="font-weight: bold; font-size: 1rem;"></div>
+      <div class="spoken-text" id="spoken-result"></div>
+    </div>
+
+    <div class="nav-bar">
+      <button class="nav-btn btn-prev" id="prev-btn" onclick="prevQuestion()">← 上一題</button>
+      <button class="nav-btn btn-next" id="next-btn" onclick="nextQuestion()">請先完成錄音</button>
+    </div>
+  </div>
+
+  <!-- 3. 過關證書畫面 -->
+  <div id="done-area" style="display: none;">
+    <div class="certificate">
+      <div class="cert-badge">🏆</div>
+      <div class="cert-title">過關證書</div>
+      <div class="cert-subtitle">Certificate of Speaking Achievement</div>
+      <div class="cert-student" id="cert-student-info"></div>
+      <div style="font-size: 1rem; color: #4b5563; margin-top: 6px;">已全部完成 15 句英文諺語口說挑戰！</div>
+      <div class="cert-score" id="final-score"></div>
+      <div id="cert-rank" style="font-weight: bold; color: #b45309; font-size: 1.05rem;"></div>
+      <div class="cert-date" id="cert-date"></div>
+    </div>
+    <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 12px;">📸 請截圖這張過關證書上傳交作業！</p>
+    <button class="btn-sm" onclick="restartWithShuffle()" style="padding: 12px 24px; font-size: 1rem;">🔀 重新洗牌再挑戰一次</button>
+  </div>
+
+</div>
+
+<script>
+  const originalSentences = [
+    { en: "Live and learn.", zh: "活到老，學到老。" },
+    { en: "Seeing is believing.", zh: "眼見為憑。" },
+    { en: "Time is money.", zh: "時間就是金錢。" },
+    { en: "Time flies like an arrow.", zh: "光陰似箭。" },
+    { en: "Think before you speak.", zh: "開口前先思考。" },
+    { en: "Never say never.", zh: "永遠別說不可能。" },
+    { en: "Practice makes perfect.", zh: "熟能生巧。" },
+    { en: "Knowledge is power.", zh: "知識就是力量。" },
+    { en: "A friend in need is a friend indeed.", zh: "患難見真情。" },
+    { en: "Union is strength.", zh: "團結就是力量。" },
+    { en: "Honesty is the best policy.", zh: "誠實為上策。" },
+    { en: "No pain, no gain.", zh: "一分耕耘，一分收穫。" },
+    { en: "Sharing is caring.", zh: "分享即是關心。" },
+    { en: "Well begun is half done.", zh: "好的開始是成功的一半。" },
+    { en: "Everyone is unique.", zh: "每個人都是獨一無二的。" }
+  ];
+
+  const MAX_RECORD_SECONDS = 30; // 最長錄音待答時間：30 秒
+
+  let sentences = [];
+  let results = [];
+  let studentClass = "";
+  let studentSeat = "";
+  let studentName = "";
+  let currentIndex = 0;
+  let isListening = false;
+  let hasEvaluatedCurrentAttempt = false;
+  let finalTranscript = "";
+  let interimTranscript = "";
+  let countdownInterval = null;
+  let remainingSeconds = MAX_RECORD_SECONDS;
+
+  // 內建 Web Audio API 鼓勵音效產生器
+  let audioCtx = null;
+  function getAudioCtx() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startTime, duration, type = 'triangle', volume = 0.18) {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+  }
+
+  function playStarSound(stars) {
+    try {
+      const now = getAudioCtx().currentTime;
+      if (stars === 5) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, now + i * 0.09, 0.35, 'triangle', 0.22));
+      } else if (stars === 4) {
+        [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, now + i * 0.1, 0.3, 'triangle', 0.2));
+      } else if (stars === 3) {
+        [659.25, 783.99].forEach((f, i) => playTone(f, now + i * 0.12, 0.28, 'sine', 0.18));
+      } else if (stars === 2) {
+        [587.33, 659.25].forEach((f, i) => playTone(f, now + i * 0.14, 0.25, 'sine', 0.15));
+      } else {
+        playTone(523.25, now, 0.3, 'sine', 0.14);
+      }
+    } catch (e) {}
+  }
+
+  function playVictoryFanfare() {
+    try {
+      const now = getAudioCtx().currentTime;
+      [
+        { f: 523.25, t: 0.0, d: 0.15 },
+        { f: 659.25, t: 0.15, d: 0.15 },
+        { f: 783.99, t: 0.30, d: 0.15 },
+        { f: 1046.5, t: 0.48, d: 0.65 }
+      ].forEach(n => playTone(n.f, now + n.t, n.d, 'triangle', 0.24));
+    } catch (e) {}
+  }
+
+  // 語音辨識（連續模式 + 30 秒充裕待答時間）
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+
+  function clearCountdown() {
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+    document.getElementById('timer-hint').textContent = "";
+  }
+
+  function safeStopRecognition() {
+    clearCountdown();
+    if (recognition) {
+      try { recognition.abort(); } catch (e) {}
+      recognition = null;
+    }
+    stopListeningUI();
+  }
+
+  function startRecognition() {
+    if (!SpeechRecognition) {
+      showFeedback("error", "⚠️", "此瀏覽器不支援語音辨識，請使用 Chrome、Edge 或 Safari 開啟。", "");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    safeStopRecognition();
+    try { getAudioCtx(); } catch (e) {}
+
+    hasEvaluatedCurrentAttempt = false;
+    finalTranscript = "";
+    interimTranscript = "";
+    document.getElementById('live-transcript').textContent = "準備接收聲音...";
+
+    const rec = new SpeechRecognition();
+    rec.lang = 'en-US';
+    rec.continuous = true;       // 允許中途停頓換氣，不會自動切斷
+    rec.interimResults = true;   // 即時顯示正在說的字
+    rec.maxAlternatives = 1;
+    recognition = rec;
+
+    rec.onstart = () => {
+      isListening = true;
+      remainingSeconds = MAX_RECORD_SECONDS;
+      document.getElementById('record-btn').classList.add('listening');
+      document.getElementById('record-label').textContent = "唸完按這裡";
+      document.getElementById('live-transcript').textContent = "請開始唸句子，唸完再點一次紅色按鈕送出";
+      document.getElementById('timer-hint').textContent = `剩餘時間：${remainingSeconds} 秒`;
+
+      countdownInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          clearCountdown();
+          try { rec.stop(); } catch (e) { stopListeningUI(); }
+        } else {
+          document.getElementById('timer-hint').textContent = `剩餘時間：${remainingSeconds} 秒`;
+        }
+      }, 1000);
+    };
+
+    rec.onresult = (event) => {
+      interimTranscript = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const text = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += " " + text;
+        } else {
+          interimTranscript += text;
+        }
+      }
+      const combined = (finalTranscript + " " + interimTranscript).trim();
+      if (combined) {
+        document.getElementById('live-transcript').textContent = `聽到了：${combined}`;
+      }
+    };
+
+    rec.onerror = (event) => {
+      if (event.error === 'aborted') return;
+      clearCountdown();
+      stopListeningUI();
+      document.getElementById('live-transcript').textContent = "";
+      let errorMsg = "沒有聽清楚喔，請靠近麥克風再大聲唸一次。";
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        errorMsg = "瀏覽器阻擋了麥克風權限！請點擊網址列左側允許麥克風。";
+      } else if (event.error === 'no-speech') {
+        errorMsg = "沒有偵測到聲音，請按下去後慢慢唸出句子喔！";
+      } else if (event.error === 'network') {
+        errorMsg = "網路連線異常，語音辨識需要連線網路才能使用。";
+      }
+      showFeedback("error", "⚠️", errorMsg, "");
+    };
+
+    rec.onend = () => {
+      clearCountdown();
+      const combined = (finalTranscript + " " + interimTranscript).trim();
+      if (!hasEvaluatedCurrentAttempt && combined) {
+        hasEvaluatedCurrentAttempt = true;
+        evaluateSpeech(combined);
+      }
+      document.getElementById('live-transcript').textContent = "";
+      stopListeningUI();
+      recognition = null;
+    };
+
+    try {
+      rec.start();
+    } catch (e) {
+      clearCountdown();
+      stopListeningUI();
+      document.getElementById('live-transcript').textContent = "";
+      showFeedback("error", "⚠️", "錄音啟動失敗，請再點一次「點擊說話」試試看。", "");
+    }
+  }
+
+  function toggleRecognition() {
+    if (isListening) {
+      if (recognition) {
+        try { recognition.stop(); } catch (e) { safeStopRecognition(); }
+      } else {
+        safeStopRecognition();
+      }
+    } else {
+      startRecognition();
+    }
+  }
+
+  function stopListeningUI() {
+    isListening = false;
+    document.getElementById('record-btn').classList.remove('listening');
+    document.getElementById('record-label').textContent = "點擊說話";
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function startChallenge() {
+    const c = document.getElementById('class-input').value.trim();
+    const s = document.getElementById('seat-input').value.trim();
+    const n = document.getElementById('name-input').value.trim();
+    if (!c || !s || !n) {
+      alert("請先輸入「班級」、「座號」和「英文名字」喔！");
+      return;
+    }
+    try { getAudioCtx(); } catch (e) {}
+
+    studentClass = c;
+    studentSeat = s.padStart(2, '0');
+    studentName = n;
+    document.getElementById('student-badge').textContent = `${studentClass} 班 ${studentSeat} 號 ${studentName}`;
+    resetGame();
+  }
+
+  function restartWithShuffle() {
+    safeStopRecognition();
+    resetGame();
+  }
+
+  function resetGame() {
+    sentences = shuffleArray(originalSentences);
+    results = sentences.map(() => ({ passed: false, stars: 0, spoken: '', msg: '', type: '' }));
+    currentIndex = 0;
+    document.getElementById('start-area').style.display = 'none';
+    document.getElementById('done-area').style.display = 'none';
+    document.getElementById('quiz-area').style.display = 'block';
+    loadQuestion();
+  }
+
+  function getStats() {
+    const doneCount = results.filter(r => r.passed).length;
+    const totalStars = results.reduce((sum, r) => sum + r.stars, 0);
+    return { doneCount, totalStars };
+  }
+
+  function loadQuestion() {
+    safeStopRecognition();
+    document.getElementById('live-transcript').textContent = "";
+
+    const item = sentences[currentIndex];
+    const res = results[currentIndex];
+    const { doneCount, totalStars } = getStats();
+
+    document.getElementById('done-indicator').textContent = `已完成：${doneCount} / ${sentences.length}`;
+    document.getElementById('score-indicator').textContent = `⭐ ${totalStars}`;
+    document.getElementById('progress-fill').style.width = `${(doneCount / sentences.length) * 100}%`;
+
+    const pill = document.getElementById('status-pill');
+    if (res.passed) {
+      pill.textContent = `第 ${currentIndex + 1} 題 ・✅ 已完成錄音`;
+      pill.className = 'status-pill done';
+    } else {
+      pill.textContent = `第 ${currentIndex + 1} 題 ・尚未錄音`;
+      pill.className = 'status-pill';
+    }
+
+    document.getElementById('chinese-hint').textContent = item.zh;
+    document.getElementById('target-sentence').textContent = item.en;
+
+    if (res.passed) {
+      const starIcons = "⭐".repeat(res.stars) + "☆".repeat(5 - res.stars);
+      showFeedback(res.type, starIcons, res.msg, res.spoken ? `你說的：${res.spoken}` : "");
+    } else {
+      document.getElementById('feedback-box').className = 'feedback-box';
+    }
+
+    document.getElementById('prev-btn').disabled = (currentIndex === 0);
+    const nextBtn = document.getElementById('next-btn');
+
+    if (currentIndex === sentences.length - 1) {
+      if (doneCount === sentences.length) {
+        nextBtn.textContent = "領取過關證書 🏆";
+        nextBtn.className = "nav-btn btn-cert";
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.textContent = res.passed ? `尚餘 ${sentences.length - doneCount} 題未完成` : "請先完成本題錄音";
+        nextBtn.className = "nav-btn btn-next";
+        nextBtn.disabled = true;
+      }
+    } else {
+      nextBtn.className = "nav-btn btn-next";
+      if (res.passed) {
+        nextBtn.textContent = "下一題 Next →";
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.textContent = "請先完成錄音";
+        nextBtn.disabled = true;
+      }
+    }
+  }
+
+  function speakTarget(rate) {
+    safeStopRecognition();
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(sentences[currentIndex].en);
+    utter.lang = 'en-US';
+    utter.rate = rate;
+    utter.pitch = rate < 0.6 ? 0.95 : 1.0;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function cleanText(str) {
+    return str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+  }
+
+  function evaluateSpeech(spoken) {
+    const targetWords = cleanText(sentences[currentIndex].en);
+    const spokenWords = cleanText(spoken);
+
+    let matched = 0;
+    const missedWords = [];
+    targetWords.forEach(word => {
+      if (spokenWords.includes(word)) matched++;
+      else missedWords.push(word);
+    });
+
+    const ratio = matched / targetWords.length;
+    const missHtml = missedWords.map(w => `<span class="miss-word">${w}</span>`).join(', ');
+
+    let earnedStars = 1;
+    let type = "info";
+    let msg = "Nice Try! 先按慢速示範聽一次，再大聲挑戰喔！";
+
+    if (ratio >= 0.95) {
+      earnedStars = 5;
+      type = "success";
+      msg = "Superstar! 太棒了，發音超級標準！";
+    } else if (ratio >= 0.8) {
+      earnedStars = 4;
+      type = "success";
+      msg = `Awesome! 表現非常好！可再把 ${missHtml} 唸更清楚。`;
+    } else if (ratio >= 0.6) {
+      earnedStars = 3;
+      type = "warning";
+      msg = `Good Job! 再把這些字唸清楚一點：${missHtml}`;
+    } else if (ratio >= 0.4) {
+      earnedStars = 2;
+      type = "warning";
+      msg = `Almost there! 加油！漏掉了這些字：${missHtml}`;
+    }
+
+    playStarSound(earnedStars);
+
+    const res = results[currentIndex];
+    res.passed = true;
+    if (earnedStars >= res.stars) {
+      res.stars = earnedStars;
+      res.type = type;
+      res.msg = msg;
+      res.spoken = spoken;
+    }
+
+    loadQuestion();
+  }
+
+  function showFeedback(type, stars, msg, spokenText) {
+    const box = document.getElementById('feedback-box');
+    box.className = `feedback-box ${type}`;
+    document.getElementById('feedback-stars').textContent = stars;
+    document.getElementById('feedback-msg').innerHTML = msg;
+    document.getElementById('spoken-result').textContent = spokenText;
+  }
+
+  function prevQuestion() {
+    if (currentIndex > 0) {
+      currentIndex--;
+      loadQuestion();
+    }
+  }
+
+  function nextQuestion() {
+    const { doneCount } = getStats();
+    if (currentIndex < sentences.length - 1) {
+      currentIndex++;
+      loadQuestion();
+    } else if (doneCount === sentences.length) {
+      showCertificate();
+    }
+  }
+
+  function showCertificate() {
+    safeStopRecognition();
+    const { totalStars } = getStats();
+    const maxStars = sentences.length * 5;
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('done-area').style.display = 'block';
+    document.getElementById('cert-student-info').innerHTML = `${studentClass} 班 ${studentSeat} 號<br>${studentName}`;
+    document.getElementById('final-score').textContent = `⭐ ${totalStars} / ${maxStars}`;
+
+    let rank = "👍 Nice Effort! 持續練習會更棒！";
+    if (totalStars >= maxStars * 0.9) rank = "👑 Speaking Master! 英語口說大師！";
+    else if (totalStars >= maxStars * 0.75) rank = "🌟 Superstar! 表現超級優秀！";
+    else if (totalStars >= maxStars * 0.6) rank = "👏 Great Job! 已經掌握大部分句型！";
+    document.getElementById('cert-rank').textContent = rank;
+
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    document.getElementById('cert-date').textContent = `完成時間：${dateStr}`;
+
+    playVictoryFanfare();
+  }
+</script>
+
+</body>
+</html>
