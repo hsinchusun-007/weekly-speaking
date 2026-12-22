@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>English Speaking Challenge 口說闖關</title>
   <style>
     :root {
@@ -48,7 +48,12 @@
 
     /* 開始畫面 */
     .start-title { font-size: 1.6rem; font-weight: bold; color: var(--primary); margin-bottom: 6px; }
-    .start-subtitle { font-size: 0.95rem; color: #6b7280; margin-bottom: 20px; }
+    .start-subtitle { font-size: 0.95rem; color: #6b7280; margin-bottom: 18px; }
+    .tip-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
+      border-radius: 12px; padding: 10px 12px; font-size: 0.85rem;
+      margin-bottom: 16px; text-align: left; line-height: 1.45;
+    }
     .form-group { text-align: left; margin-bottom: 14px; }
     .form-group label { display: block; font-size: 0.95rem; font-weight: bold; margin-bottom: 6px; color: #374151; }
     .form-group input {
@@ -62,6 +67,7 @@
       background: var(--primary); color: white; font-size: 1.1rem;
       font-weight: bold; cursor: pointer; margin-top: 10px;
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      -webkit-tap-highlight-color: transparent;
     }
     .btn-primary:hover { background: var(--primary-dark); }
 
@@ -101,6 +107,7 @@
       padding: 8px 16px; border: none; border-radius: 99px;
       background: var(--primary-light); color: var(--primary);
       font-size: 0.9rem; font-weight: bold; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
     }
     .btn-sm:active { transform: scale(0.96); }
 
@@ -110,11 +117,13 @@
       width: 118px; height: 118px; border-radius: 50%; border: none;
       background: var(--primary); color: white; font-size: 0.95rem; font-weight: bold;
       cursor: pointer; box-shadow: 0 6px 16px rgba(79, 70, 229, 0.35);
-      transition: all 0.2s ease; display: inline-flex;
+      transition: background 0.2s ease, transform 0.1s ease; display: inline-flex;
       flex-direction: column; justify-content: center; align-items: center; gap: 4px;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
+      user-select: none;
     }
+    .record-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .record-btn.listening {
       background: #ef4444; box-shadow: 0 0 0 12px rgba(239, 68, 68, 0.25);
       animation: pulse 1.2s infinite;
@@ -128,6 +137,7 @@
       margin-top: 12px;
       font-size: 0.92rem;
       color: #4b5563;
+      word-break: break-word;
     }
     .timer-hint {
       font-size: 0.85rem;
@@ -156,6 +166,7 @@
     .nav-btn {
       flex: 1; padding: 12px; border: none; border-radius: 14px;
       font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+      -webkit-tap-highlight-color: transparent;
     }
     .btn-prev { background: #e5e7eb; color: #374151; }
     .btn-prev:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -189,7 +200,13 @@
   <!-- 1. 登入畫面 -->
   <div id="start-area">
     <div class="start-title">🎤 English Speaking Challenge</div>
-    <div class="start-subtitle">完成 15 句英文諺語錄音，最高可得 75 顆星與過關證書！</div>
+    <div class="start-subtitle">隨機抽出 7 句英文諺語完成錄音，即可獲得過關證書！</div>
+
+    <div class="tip-box">
+      📱 <b>iPad 錄音小提醒：</b><br>
+      1. 建議使用 <b>Safari</b> 開啟，錄音最穩定。<br>
+      2. 請確認 iPad 側邊<b>未開啟靜音模式</b>，並允許麥克風權限。
+    </div>
 
     <div class="form-group">
       <label for="class-input">班級 Class（例：501）</label>
@@ -206,14 +223,14 @@
       <input type="text" id="name-input" placeholder="請輸入英文名字，例如 Amy" maxlength="30" />
     </div>
 
-    <button class="btn-primary" onclick="startChallenge()">開始隨機闖關 Start 🚀</button>
+    <button class="btn-primary" onclick="startChallenge()">開始隨機闖關 (7 句) 🚀</button>
   </div>
 
   <!-- 2. 闖關畫面 -->
   <div id="quiz-area" style="display: none;">
     <div class="top-bar">
       <span class="student-badge" id="student-badge">501 班 08 號 Amy</span>
-      <span id="done-indicator">已完成：0 / 15</span>
+      <span id="done-indicator">已完成：0 / 7</span>
       <span id="score-indicator">⭐ 0</span>
     </div>
     <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
@@ -256,18 +273,19 @@
       <div class="cert-title">過關證書</div>
       <div class="cert-subtitle">Certificate of Speaking Achievement</div>
       <div class="cert-student" id="cert-student-info"></div>
-      <div style="font-size: 1rem; color: #4b5563; margin-top: 6px;">已全部完成 15 句英文諺語口說挑戰！</div>
+      <div style="font-size: 1rem; color: #4b5563; margin-top: 6px;">已完成隨機 7 句英文諺語口說挑戰！</div>
       <div class="cert-score" id="final-score"></div>
       <div id="cert-rank" style="font-weight: bold; color: #b45309; font-size: 1.05rem;"></div>
       <div class="cert-date" id="cert-date"></div>
     </div>
     <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 12px;">📸 請截圖這張過關證書上傳交作業！</p>
-    <button class="btn-sm" onclick="restartWithShuffle()" style="padding: 12px 24px; font-size: 1rem;">🔀 重新洗牌再挑戰一次</button>
+    <button class="btn-sm" onclick="restartWithShuffle()" style="padding: 12px 24px; font-size: 1rem;">🔀 重新抽 7 句再挑戰一次</button>
   </div>
 
 </div>
 
 <script>
+  // 總題庫 15 句
   const originalSentences = [
     { en: "Live and learn.", zh: "活到老，學到老。" },
     { en: "Seeing is believing.", zh: "眼見為憑。" },
@@ -286,7 +304,8 @@
     { en: "Everyone is unique.", zh: "每個人都是獨一無二的。" }
   ];
 
-  const MAX_RECORD_SECONDS = 30; // 最長錄音待答時間：30 秒
+  const QUESTIONS_PER_ROUND = 7;  // 每回合隨機抽出 7 句
+  const MAX_RECORD_SECONDS = 25;  // 單次錄音最長 25 秒
 
   let sentences = [];
   let results = [];
@@ -295,26 +314,31 @@
   let studentName = "";
   let currentIndex = 0;
   let isListening = false;
+  let isCoolingDown = false;      // iPad 防連點保護
   let hasEvaluatedCurrentAttempt = false;
   let finalTranscript = "";
   let interimTranscript = "";
   let countdownInterval = null;
   let remainingSeconds = MAX_RECORD_SECONDS;
 
-  // 內建 Web Audio API 鼓勵音效產生器
+  // 內建 Web Audio API 鼓勵音效產生器（純本機合成，30 人同時開不吃網路）
   let audioCtx = null;
   function getAudioCtx() {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    try {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (e) {}
     return audioCtx;
   }
 
   function playTone(freq, startTime, duration, type = 'triangle', volume = 0.18) {
     const ctx = getAudioCtx();
+    if (!ctx) return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
@@ -329,7 +353,9 @@
 
   function playStarSound(stars) {
     try {
-      const now = getAudioCtx().currentTime;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
       if (stars === 5) {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, now + i * 0.09, 0.35, 'triangle', 0.22));
       } else if (stars === 4) {
@@ -346,7 +372,9 @@
 
   function playVictoryFanfare() {
     try {
-      const now = getAudioCtx().currentTime;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
       [
         { f: 523.25, t: 0.0, d: 0.15 },
         { f: 659.25, t: 0.15, d: 0.15 },
@@ -356,7 +384,7 @@
     } catch (e) {}
   }
 
-  // 語音辨識（連續模式 + 30 秒充裕待答時間）
+  // 語音辨識（iPad Safari & Chrome 防當機設計）
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
 
@@ -365,37 +393,56 @@
       clearInterval(countdownInterval);
       countdownInterval = null;
     }
-    document.getElementById('timer-hint').textContent = "";
+    const hint = document.getElementById('timer-hint');
+    if (hint) hint.textContent = "";
   }
 
   function safeStopRecognition() {
     clearCountdown();
     if (recognition) {
-      try { recognition.abort(); } catch (e) {}
+      const oldRec = recognition;
       recognition = null;
+      try { oldRec.onresult = null; oldRec.onerror = null; oldRec.onend = null; oldRec.abort(); } catch (e) {}
     }
     stopListeningUI();
   }
 
   function startRecognition() {
     if (!SpeechRecognition) {
-      showFeedback("error", "⚠️", "此瀏覽器不支援語音辨識，請使用 Chrome、Edge 或 Safari 開啟。", "");
+      showFeedback(
+        "error",
+        "⚠️",
+        "這個瀏覽器不支援語音辨識！iPad 請改用 <b>Safari 瀏覽器</b>開啟此網址喔。",
+        ""
+      );
       return;
     }
 
-    window.speechSynthesis.cancel();
+    if (isCoolingDown) return;
+
+    // 停止示範語音與先前辨識，避免搶麥克風導致 iPad 當機
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     safeStopRecognition();
-    try { getAudioCtx(); } catch (e) {}
+    getAudioCtx();
 
     hasEvaluatedCurrentAttempt = false;
     finalTranscript = "";
     interimTranscript = "";
     document.getElementById('live-transcript').textContent = "準備接收聲音...";
 
-    const rec = new SpeechRecognition();
+    let rec;
+    try {
+      rec = new SpeechRecognition();
+    } catch (e) {
+      showFeedback("error", "⚠️", "無法啟動麥克風，請改用 iPad 的 <b>Safari 瀏覽器</b>開啟。", "");
+      return;
+    }
+
+    // iOS/iPadOS Safari 與 Chrome 相容最佳化設定
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     rec.lang = 'en-US';
-    rec.continuous = true;       // 允許中途停頓換氣，不會自動切斷
-    rec.interimResults = true;   // 即時顯示正在說的字
+    rec.continuous = !isIOS; // iPad/iPhone 用 false 最穩定不閃退，電腦版用 true 可長停頓
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
     recognition = rec;
 
@@ -404,7 +451,7 @@
       remainingSeconds = MAX_RECORD_SECONDS;
       document.getElementById('record-btn').classList.add('listening');
       document.getElementById('record-label').textContent = "唸完按這裡";
-      document.getElementById('live-transcript').textContent = "請開始唸句子，唸完再點一次紅色按鈕送出";
+      document.getElementById('live-transcript').textContent = "請大聲唸出句子...";
       document.getElementById('timer-hint').textContent = `剩餘時間：${remainingSeconds} 秒`;
 
       countdownInterval = setInterval(() => {
@@ -441,13 +488,14 @@
       document.getElementById('live-transcript').textContent = "";
       let errorMsg = "沒有聽清楚喔，請靠近麥克風再大聲唸一次。";
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-        errorMsg = "瀏覽器阻擋了麥克風權限！請點擊網址列左側允許麥克風。";
+        errorMsg = "麥克風權限被擋住了！請在瀏覽器網址列左側選擇「允許」使用麥克風。";
       } else if (event.error === 'no-speech') {
-        errorMsg = "沒有偵測到聲音，請按下去後慢慢唸出句子喔！";
+        errorMsg = "沒有偵測到聲音，請按下去後馬上大聲唸出句子喔！";
       } else if (event.error === 'network') {
-        errorMsg = "網路連線異常，語音辨識需要連線網路才能使用。";
+        errorMsg = "網路不穩定，請確認 iPad 已連上教室 Wi-Fi 後再試一次。";
       }
       showFeedback("error", "⚠️", errorMsg, "");
+      applyCooldown();
     };
 
     rec.onend = () => {
@@ -460,6 +508,7 @@
       document.getElementById('live-transcript').textContent = "";
       stopListeningUI();
       recognition = null;
+      applyCooldown();
     };
 
     try {
@@ -468,11 +517,24 @@
       clearCountdown();
       stopListeningUI();
       document.getElementById('live-transcript').textContent = "";
-      showFeedback("error", "⚠️", "錄音啟動失敗，請再點一次「點擊說話」試試看。", "");
+      showFeedback("error", "⚠️", "錄音啟動中，請等 1 秒後再按一次「點擊說話」。", "");
+      applyCooldown();
     }
   }
 
+  // 防連點冷卻（保護 iPad 麥克風資源不被卡死）
+  function applyCooldown() {
+    isCoolingDown = true;
+    const btn = document.getElementById('record-btn');
+    if (btn) btn.disabled = true;
+    setTimeout(() => {
+      isCoolingDown = false;
+      if (btn) btn.disabled = false;
+    }, 600);
+  }
+
   function toggleRecognition() {
+    if (isCoolingDown) return;
     if (isListening) {
       if (recognition) {
         try { recognition.stop(); } catch (e) { safeStopRecognition(); }
@@ -486,8 +548,10 @@
 
   function stopListeningUI() {
     isListening = false;
-    document.getElementById('record-btn').classList.remove('listening');
-    document.getElementById('record-label').textContent = "點擊說話";
+    const btn = document.getElementById('record-btn');
+    const label = document.getElementById('record-label');
+    if (btn) btn.classList.remove('listening');
+    if (label) label.textContent = "點擊說話";
   }
 
   function shuffleArray(arr) {
@@ -507,7 +571,7 @@
       alert("請先輸入「班級」、「座號」和「英文名字」喔！");
       return;
     }
-    try { getAudioCtx(); } catch (e) {}
+    getAudioCtx();
 
     studentClass = c;
     studentSeat = s.padStart(2, '0');
@@ -522,7 +586,8 @@
   }
 
   function resetGame() {
-    sentences = shuffleArray(originalSentences);
+    // 從 15 句中隨機洗牌並抽出 7 句
+    sentences = shuffleArray(originalSentences).slice(0, QUESTIONS_PER_ROUND);
     results = sentences.map(() => ({ passed: false, stars: 0, spoken: '', msg: '', type: '' }));
     currentIndex = 0;
     document.getElementById('start-area').style.display = 'none';
@@ -595,12 +660,15 @@
 
   function speakTarget(rate) {
     safeStopRecognition();
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(sentences[currentIndex].en);
-    utter.lang = 'en-US';
-    utter.rate = rate;
-    utter.pitch = rate < 0.6 ? 0.95 : 1.0;
-    window.speechSynthesis.speak(utter);
+    try {
+      if (!window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(sentences[currentIndex].en);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      utter.pitch = rate < 0.6 ? 0.95 : 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
   }
 
   function cleanText(str) {
@@ -685,7 +753,7 @@
   function showCertificate() {
     safeStopRecognition();
     const { totalStars } = getStats();
-    const maxStars = sentences.length * 5;
+    const maxStars = sentences.length * 5; // 7 題滿分 35 顆星
     document.getElementById('quiz-area').style.display = 'none';
     document.getElementById('done-area').style.display = 'block';
     document.getElementById('cert-student-info').innerHTML = `${studentClass} 班 ${studentSeat} 號<br>${studentName}`;
