@@ -200,7 +200,7 @@
   <!-- 1. 登入畫面 -->
   <div id="start-area">
     <div class="start-title">🎤 English Speaking Challenge</div>
-    <div class="start-subtitle">隨機抽出 7 句英文諺語完成錄音，即可獲得過關證書！</div>
+    <div class="start-subtitle">隨機抽出 8 句英文諺語完成錄音，即可獲得過關證書！</div>
 
     <div class="tip-box">
       📱 <b>iPad 錄音小提醒：</b><br>
@@ -223,14 +223,14 @@
       <input type="text" id="name-input" placeholder="請輸入英文名字，例如 Amy" maxlength="30" />
     </div>
 
-    <button class="btn-primary" onclick="startChallenge()">開始隨機闖關 (7 句) 🚀</button>
+    <button class="btn-primary" onclick="startChallenge()">開始隨機闖關 (8 句) 🚀</button>
   </div>
 
   <!-- 2. 闖關畫面 -->
   <div id="quiz-area" style="display: none;">
     <div class="top-bar">
       <span class="student-badge" id="student-badge">501 班 08 號 Amy</span>
-      <span id="done-indicator">已完成：0 / 7</span>
+      <span id="done-indicator">已完成：0 / 8</span>
       <span id="score-indicator">⭐ 0</span>
     </div>
     <div class="progress-bg"><div class="progress-fill" id="progress-fill"></div></div>
@@ -273,13 +273,13 @@
       <div class="cert-title">過關證書</div>
       <div class="cert-subtitle">Certificate of Speaking Achievement</div>
       <div class="cert-student" id="cert-student-info"></div>
-      <div style="font-size: 1rem; color: #4b5563; margin-top: 6px;">已完成隨機 7 句英文諺語口說挑戰！</div>
+      <div style="font-size: 1rem; color: #4b5563; margin-top: 6px;">已完成隨機 8 句英文諺語口說挑戰！</div>
       <div class="cert-score" id="final-score"></div>
       <div id="cert-rank" style="font-weight: bold; color: #b45309; font-size: 1.05rem;"></div>
       <div class="cert-date" id="cert-date"></div>
     </div>
     <p style="color: #6b7280; font-size: 0.9rem; margin-bottom: 12px;">📸 請截圖這張過關證書上傳交作業！</p>
-    <button class="btn-sm" onclick="restartWithShuffle()" style="padding: 12px 24px; font-size: 1rem;">🔀 重新抽 7 句再挑戰一次</button>
+    <button class="btn-sm" onclick="restartWithShuffle()" style="padding: 12px 24px; font-size: 1rem;">🔀 重新抽 8 句再挑戰一次</button>
   </div>
 
 </div>
@@ -304,7 +304,13 @@
     { en: "Everyone is unique.", zh: "每個人都是獨一無二的。" }
   ];
 
-  const QUESTIONS_PER_ROUND = 7;  // 每回合隨機抽出 7 句
+  // 同音/近似詞寬容對照表（解決 Live and learn 等易誤判字詞）
+  const fuzzyAliases = {
+    "live": ["live", "leave", "life", "living", "leaf", "lived", "lib"],
+    "learn": ["learn", "learned", "learns", "lawn", "earn"]
+  };
+
+  const QUESTIONS_PER_ROUND = 8;  // 每回合隨機抽出 8 句
   const MAX_RECORD_SECONDS = 25;  // 單次錄音最長 25 秒
 
   let sentences = [];
@@ -314,14 +320,14 @@
   let studentName = "";
   let currentIndex = 0;
   let isListening = false;
-  let isCoolingDown = false;      // iPad 防連點保護
+  let isCoolingDown = false;
   let hasEvaluatedCurrentAttempt = false;
   let finalTranscript = "";
   let interimTranscript = "";
   let countdownInterval = null;
   let remainingSeconds = MAX_RECORD_SECONDS;
 
-  // 內建 Web Audio API 鼓勵音效產生器（純本機合成，30 人同時開不吃網路）
+  // 內建 Web Audio API 鼓勵音效產生器
   let audioCtx = null;
   function getAudioCtx() {
     try {
@@ -420,7 +426,6 @@
 
     if (isCoolingDown) return;
 
-    // 停止示範語音與先前辨識，避免搶麥克風導致 iPad 當機
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
     safeStopRecognition();
     getAudioCtx();
@@ -438,10 +443,9 @@
       return;
     }
 
-    // iOS/iPadOS Safari 與 Chrome 相容最佳化設定
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     rec.lang = 'en-US';
-    rec.continuous = !isIOS; // iPad/iPhone 用 false 最穩定不閃退，電腦版用 true 可長停頓
+    rec.continuous = !isIOS;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     recognition = rec;
@@ -522,7 +526,6 @@
     }
   }
 
-  // 防連點冷卻（保護 iPad 麥克風資源不被卡死）
   function applyCooldown() {
     isCoolingDown = true;
     const btn = document.getElementById('record-btn');
@@ -586,7 +589,7 @@
   }
 
   function resetGame() {
-    // 從 15 句中隨機洗牌並抽出 7 句
+    // 從 15 句中隨機洗牌並抽出 8 句
     sentences = shuffleArray(originalSentences).slice(0, QUESTIONS_PER_ROUND);
     results = sentences.map(() => ({ passed: false, stars: 0, spoken: '', msg: '', type: '' }));
     currentIndex = 0;
@@ -675,6 +678,13 @@
     return str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
   }
 
+  function isWordMatched(targetWord, spokenWords) {
+    if (spokenWords.includes(targetWord)) return true;
+    const aliases = fuzzyAliases[targetWord];
+    if (aliases && aliases.some(alias => spokenWords.includes(alias))) return true;
+    return false;
+  }
+
   function evaluateSpeech(spoken) {
     const targetWords = cleanText(sentences[currentIndex].en);
     const spokenWords = cleanText(spoken);
@@ -682,7 +692,7 @@
     let matched = 0;
     const missedWords = [];
     targetWords.forEach(word => {
-      if (spokenWords.includes(word)) matched++;
+      if (isWordMatched(word, spokenWords)) matched++;
       else missedWords.push(word);
     });
 
@@ -753,7 +763,7 @@
   function showCertificate() {
     safeStopRecognition();
     const { totalStars } = getStats();
-    const maxStars = sentences.length * 5; // 7 題滿分 35 顆星
+    const maxStars = sentences.length * 5; // 8 題滿分 40 顆星
     document.getElementById('quiz-area').style.display = 'none';
     document.getElementById('done-area').style.display = 'block';
     document.getElementById('cert-student-info').innerHTML = `${studentClass} 班 ${studentSeat} 號<br>${studentName}`;
