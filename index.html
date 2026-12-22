@@ -304,10 +304,84 @@
     { en: "Everyone is unique.", zh: "每個人都是獨一無二的。" }
   ];
 
-  // 同音/近似詞寬容對照表（解決 Live and learn 等易誤判字詞）
+  // 15 句完整同音/連音/近似詞寬容對照表
   const fuzzyAliases = {
+    // 常見功能詞與連音
+    "a": ["a", "uh", "the", "of"],
+    "an": ["an", "and", "a", "in", "on"],
+    "and": ["and", "an", "in", "end"],
+    "is": ["is", "it's", "as", "his", "easy", "in"],
+    "in": ["in", "and", "an", "on", "en", "indeed"],
+    "the": ["the", "a", "da"],
+    "you": ["you", "your", "u"],
+
+    // 1. Live and learn.
     "live": ["live", "leave", "life", "living", "leaf", "lived", "lib"],
-    "learn": ["learn", "learned", "learns", "lawn", "earn"]
+    "learn": ["learn", "learned", "learns", "lawn", "earn"],
+
+    // 2. Seeing is believing.
+    "seeing": ["seeing", "saying", "sing", "scene", "seen", "sea"],
+    "believing": ["believing", "believe in", "believe", "leaving", "relieving"],
+
+    // 3. Time is money.
+    "time": ["time", "thyme", "dime", "times"],
+    "money": ["money", "morning", "honey", "many"],
+
+    // 4. Time flies like an arrow.
+    "flies": ["flies", "fly", "fries", "flights", "flight"],
+    "like": ["like", "light", "life", "likes"],
+    "arrow": ["arrow", "narrow", "error", "a narrow", "an arrow", "an error"],
+
+    // 5. Think before you speak.
+    "think": ["think", "thing", "sink", "thank", "thick"],
+    "before": ["before", "be for", "b4"],
+    "speak": ["speak", "speed", "peak", "speech", "beat"],
+
+    // 6. Never say never.
+    "never": ["never", "ever", "lever", "neither", "neighbour"],
+    "say": ["say", "see", "save", "stay"],
+
+    // 7. Practice makes perfect.
+    "practice": ["practice", "practiced", "practices", "practise"],
+    "makes": ["makes", "make", "made", "max"],
+    "perfect": ["perfect", "prefect", "perfectly", "per fact"],
+
+    // 8. Knowledge is power.
+    "knowledge": ["knowledge", "college", "know ledge", "acknowledged", "now ledge"],
+    "power": ["power", "flower", "tower", "hour", "our", "poor"],
+
+    // 9. A friend in need is a friend indeed.
+    "friend": ["friend", "friends", "fred", "rent", "send", "trend"],
+    "need": ["need", "needs", "neat", "knit", "eat", "it", "indeed", "deed", "id"],
+    "indeed": ["indeed", "deed", "did", "in deed", "in did", "in eat", "in it", "in debt", "in beat", "need", "neat", "indian", "ended"],
+
+    // 10. Union is strength.
+    "union": ["union", "onion", "you mean", "unit", "new"],
+    "strength": ["strength", "strange", "straight", "stress", "length", "strong"],
+
+    // 11. Honesty is the best policy.
+    "honesty": ["honesty", "honest", "honestly", "on a tea", "on this"],
+    "best": ["best", "west", "rest", "past", "test"],
+    "policy": ["policy", "police", "please", "polish", "poorly"],
+
+    // 12. No pain, no gain.
+    "no": ["no", "know", "now"],
+    "pain": ["pain", "pen", "pan", "pay", "paint", "pin"],
+    "gain": ["gain", "game", "again", "get", "cane", "can"],
+
+    // 13. Sharing is caring.
+    "sharing": ["sharing", "cherishing", "cheering", "chair", "share"],
+    "caring": ["caring", "carrying", "calling", "hearing", "care"],
+
+    // 14. Well begun is half done.
+    "well": ["well", "will", "while", "we'll", "wall"],
+    "begun": ["begun", "begin", "began", "be gone", "beyond", "gun"],
+    "half": ["half", "have", "has", "had", "laugh"],
+    "done": ["done", "down", "don", "gun", "one"],
+
+    // 15. Everyone is unique.
+    "everyone": ["everyone", "every one", "everybody"],
+    "unique": ["unique", "you need", "unit", "eunuch", "new"]
   };
 
   const QUESTIONS_PER_ROUND = 8;  // 每回合隨機抽出 8 句
@@ -327,7 +401,7 @@
   let countdownInterval = null;
   let remainingSeconds = MAX_RECORD_SECONDS;
 
-  // 內建 Web Audio API 鼓勵音效產生器
+  // 內建 Web Audio API 鼓勵音效產生器（純本機合成，30 人同時開不吃網路）
   let audioCtx = null;
   function getAudioCtx() {
     try {
@@ -678,21 +752,26 @@
     return str.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
   }
 
-  function isWordMatched(targetWord, spokenWords) {
+  function isWordMatched(targetWord, spokenWords, spokenFullStr) {
     if (spokenWords.includes(targetWord)) return true;
     const aliases = fuzzyAliases[targetWord];
-    if (aliases && aliases.some(alias => spokenWords.includes(alias))) return true;
+    if (aliases) {
+      if (aliases.some(alias => spokenWords.includes(alias) || spokenFullStr.includes(alias))) {
+        return true;
+      }
+    }
     return false;
   }
 
   function evaluateSpeech(spoken) {
     const targetWords = cleanText(sentences[currentIndex].en);
     const spokenWords = cleanText(spoken);
+    const spokenLower = spoken.toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
 
     let matched = 0;
     const missedWords = [];
     targetWords.forEach(word => {
-      if (isWordMatched(word, spokenWords)) matched++;
+      if (isWordMatched(word, spokenWords, spokenLower)) matched++;
       else missedWords.push(word);
     });
 
